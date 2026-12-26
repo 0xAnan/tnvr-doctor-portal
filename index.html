@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="dark">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐕‍🦺</text></svg>" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>منظومة متابعة اللجان والتحصين والتعقيم البيطري | TNVR Portal</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f635c'/><g fill='white'><ellipse cx='8.5' cy='15' rx='2.3' ry='3'/><ellipse cx='13' cy='10' rx='2.3' ry='3.2'/><ellipse cx='19' cy='10' rx='2.3' ry='3.2'/><ellipse cx='23.5' cy='15' rx='2.3' ry='3'/><path d='M16 15c3.500 0 6.500 4 6.500 6.800 0 2-1.600 2.700-3 2.700s-2.300-.7-3.500-.7-2.100.7-3.500.7-3-.7-3-2.700C9.500 19 12.500 15 16 15z'/></g></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>سجل اللجان الميدانية</title>
     <meta name="description" content="منصة متكاملة للأطباء البيطريين لتوثيق أعمال اللجان الميدانية، ومتابعة أعداد الكلاب المعقمة والمحصنة مع إمكانية إرفاق الصور والتقارير." />
-    <!-- Google Fonts Cairo & Tajawal -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      // Apply the saved theme before first paint.
+      try { if (localStorage.getItem('tnvr_theme') === 'dark') document.documentElement.classList.add('dark'); } catch {}
+    </script>
   </head>
-  <body class="bg-slate-900 text-slate-100 font-cairo antialiased selection:bg-emerald-500 selection:text-white min-h-screen">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

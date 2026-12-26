@@ -51,7 +51,7 @@ function splitCommittee(committee) {
   return {
     summary: {
       ...summary,
-      imageCount: Array.isArray(images) ? images.length : Number(summary.imageCount) || 0,
+      imageCount: hasImagePayload ? images.length : Number(summary.imageCount) || 0,
       imagePreviews: hasImagePayload ? generatedPreviews : existingPreviews
     },
     images: Array.isArray(images) ? images : []

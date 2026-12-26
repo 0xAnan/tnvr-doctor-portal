@@ -1,19 +1,11 @@
 import React from 'react';
 import '@fontsource-variable/cairo/index.css';
+import { getCommitteeCounts, getCommitteeDoctors } from '../utils/committeeStats';
 import { splitReportText } from '../utils/reportText';
 
-export function getReportCounts(committee) {
-  const males = Number(committee.malesCount) || 0;
-  const females = Number(committee.femalesCount) || 0;
-  const total = Number(committee.count ?? committee.totalDogs ?? (males + females)) || 0;
-  return { males, females, total };
-}
-
-export default function CommitteeReport({ committee, reportRef, onOpenLightbox }) {
-  const { males, females, total } = getReportCounts(committee);
-  const doctors = committee.doctors?.filter(Boolean).length
-    ? committee.doctors.filter(Boolean)
-    : committee.doctorInCharge ? [committee.doctorInCharge] : [];
+export default function CommitteeReport({ committee, reportRef }) {
+  const { males, females, total } = getCommitteeCounts(committee);
+  const doctors = getCommitteeDoctors(committee);
   const imagesLoaded = Array.isArray(committee.images);
   const images = imagesLoaded ? committee.images : [];
 
@@ -35,7 +27,6 @@ export default function CommitteeReport({ committee, reportRef, onOpenLightbox }
         <section className="report-section">
           <h2 data-report-block>بيانات اللجنة</h2>
           <dl className="report-details">
-            <div data-report-block><dt>اسم اللجنة</dt><dd data-report-flow>{committee.title || 'غير مسجل'}</dd></div>
             <div data-report-block><dt>الموقع</dt><dd data-report-flow>{committee.location || 'غير مسجل'}</dd></div>
             <div data-report-block><dt>تاريخ اللجنة</dt><dd><bdi data-report-flow>{committee.date || 'غير مسجل'}</bdi></dd></div>
           </dl>
@@ -80,7 +71,6 @@ export default function CommitteeReport({ committee, reportRef, onOpenLightbox }
                       const imageElement = event.currentTarget;
                       imageElement.closest('figure').dataset.orientation = imageElement.naturalWidth > imageElement.naturalHeight ? 'landscape' : 'portrait';
                     }}
-                    onClick={onOpenLightbox ? () => onOpenLightbox(committee, index) : undefined}
                   />
                 </div>
               </figure>

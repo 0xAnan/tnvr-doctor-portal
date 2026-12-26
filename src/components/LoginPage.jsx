@@ -1,131 +1,53 @@
 import React, { useState } from 'react';
-import { Stethoscope, Lock, User, Eye, EyeOff, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Loader2, PawPrint } from 'lucide-react';
 
 export default function LoginPage({ onLogin }) {
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const submit = async event => {
+    event.preventDefault();
     setError('');
-    setIsSubmitting(true);
-
+    setSubmitting(true);
     try {
       await onLogin(username.trim(), password);
     } catch (loginError) {
       setError(loginError.message);
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4 font-cairo antialiased">
-      <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6 relative overflow-hidden">
-        
-        {/* Decorative Top Accent */}
-        <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500" />
-
-        {/* Brand Header */}
-        <div className="text-center space-y-3 pt-2">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 p-0.5 mx-auto shadow-lg shadow-emerald-500/20">
-            <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-              <Stethoscope className="w-8 h-8 text-emerald-400" />
-            </div>
-          </div>
-
-          <div>
-            <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold">
-              TNVR VET PORTAL
-            </span>
-            <h1 className="text-2xl font-black text-white mt-2">
-              تسجيل دخول الأطباء
-            </h1>
-            <p className="text-xs text-slate-400 mt-1">
-              منظومة متابعة وتوثيق اللجان الميدانية وتعقيم الكلاب الضالة
-            </p>
-          </div>
-        </div>
-
-        {/* Error Alert */}
-        {error && (
-          <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
-          
-          {/* Username */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-300 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-emerald-400" />
-              اسم المستخدم
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                required
-                autoComplete="username"
-                dir="ltr"
-                placeholder="admin"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500 font-sans"
-              />
-            </div>
-          </div>
-
-          {/* Password */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-bold text-slate-300 flex items-center gap-1.5">
-              <Lock className="w-3.5 h-3.5 text-teal-400" />
-              كلمة المرور
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                required
-                autoComplete="current-password"
-                placeholder="أدخل كلمة المرور..."
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2.5 pl-10 rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-emerald-500 font-sans"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-          </div>
-
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all flex items-center justify-center gap-2 pt-3"
-          >
-            {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-            <span>{isSubmitting ? 'جاري تسجيل الدخول...' : 'تسجيل الدخول للمنظومة'}</span>
-          </button>
-
-        </form>
-
-        {/* Footer info */}
-        <div className="pt-2 text-center border-t border-slate-800 text-xs text-slate-500">
-          منظومة الإشراف والتحصين البيطري المحمية
-        </div>
-
+    <main className="flex min-h-[100dvh] flex-col md:items-center md:justify-center">
+      <div className="safe-top flex flex-1 flex-col justify-end px-6 pb-8 pt-10 md:w-full md:max-w-md md:flex-none">
+        <PawPrint aria-hidden="true" className="mb-5 h-12 w-12 text-primary" />
+        <h1 className="text-3xl font-bold leading-snug">سجل اللجان الميدانية</h1>
+        <p className="mt-2 text-lg leading-relaxed text-muted">تعقيم وتحصين كلاب الشوارع، موثقة لجنة بلجنة.</p>
       </div>
-    </div>
+
+      <form onSubmit={submit} className="safe-bottom space-y-4 rounded-t-[28px] bg-surface px-6 pt-7 md:w-full md:max-w-md md:rounded-[28px] md:pb-7">
+        <div>
+          <label htmlFor="login-username" className="label">اسم المستخدم</label>
+          <input id="login-username" type="text" required autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck="false" dir="ltr" value={username} onChange={event => setUsername(event.target.value)} className="field" />
+        </div>
+        <div>
+          <label htmlFor="login-password" className="label">كلمة المرور</label>
+          <div className="relative" dir="ltr">
+            <input id="login-password" type={showPassword ? 'text' : 'password'} required autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} className="field pe-12" />
+            <button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} className="icon-btn absolute end-0 top-0 text-muted">
+              {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+        {error && <p role="alert" className="flex items-start gap-2 font-medium text-danger"><AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />{error}</p>}
+        <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+          {submitting && <Loader2 className="h-5 w-5 animate-spin" />}{submitting ? 'جاري الدخول' : 'تسجيل الدخول'}
+        </button>
+      </form>
+    </main>
   );
 }

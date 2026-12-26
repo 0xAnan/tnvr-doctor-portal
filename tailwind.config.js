@@ -1,37 +1,33 @@
+const token = name => `rgb(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
-  darkMode: 'class',
+  content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       fontFamily: {
-        cairo: ['Cairo', 'sans-serif'],
+        display: ['"Alexandria Variable"', 'sans-serif'],
+        body: ['"IBM Plex Sans Arabic"', 'sans-serif']
       },
+      // Values live in index.css so light and dark share one set of classes.
       colors: {
-        medical: {
-          50: '#f0fdfa',
-          100: '#ccfbf1',
-          200: '#99f6e4',
-          500: '#14b8a6',
-          600: '#0d9488',
-          700: '#0f766e',
-          800: '#115e59',
-          900: '#134e4a',
-        },
-        brand: {
-          dark: '#0f172a',
-          surface: '#1e293b',
-          card: '#1e293b',
-          accent: '#10b981',
-          blue: '#3b82f6',
-          purple: '#8b5cf6',
-          amber: '#f59e0b'
-        }
+        page: token('page'),
+        surface: token('surface'),
+        sunken: token('sunken'),
+        band: token('band'),
+        ink: token('ink'),
+        muted: token('muted'),
+        line: token('line'),
+        primary: token('primary'),
+        onprimary: token('onprimary'),
+        notice: token('notice'),
+        noticeink: token('noticeink'),
+        male: token('male'),
+        female: token('female'),
+        danger: token('danger'),
+        send: token('send')
       }
-    },
+    }
   },
-  plugins: [],
-}
+  plugins: []
+};
