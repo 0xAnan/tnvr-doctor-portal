@@ -3,7 +3,7 @@ import { FileText } from 'lucide-react';
 import { PERIOD_MONTHS, getCommitteeCities, getCommitteeYear, inferCommitteeCity, normalizeArabic } from '../utils/committeeCatalog';
 import { sumCommitteeCounts } from '../utils/committeeStats';
 import { formatCommitteeCount, formatNumber } from '../utils/format';
-import { YearTabs } from './Filters';
+import { CityChips, YearTabs } from './Filters';
 
 /** One measure (dogs) per chart; every bar shows its value and opens its list. */
 function BarList({ title, rows }) {
@@ -42,20 +42,23 @@ const Figure = ({ label, value, dot }) => (
   </div>
 );
 
-export default function StatsPage({ committees, years, year, onYear, onOpen, onReport }) {
-  const shown = year === 'all' ? committees : committees.filter(committee => getCommitteeYear(committee) === year);
+export default function StatsPage({ committees, years, year, onYear, cities, city, onCity, onOpen, onReport }) {
+  const inCity = city === 'all' ? committees : committees.filter(committee => normalizeArabic(inferCommitteeCity(committee)) === city);
+  const shown = year === 'all' ? inCity : inCity.filter(committee => getCommitteeYear(committee) === year);
+  const cityName = cities.find(option => option.key === city)?.city;
   const { males, females, total } = sumCommitteeCounts(shown);
-  const range = year !== 'all' ? `سنة ${year}`
-    : years.length > 1 ? `من ${years.at(-1)} إلى ${years[0]}` : years.length === 1 ? `سنة ${years[0]}` : '';
+  const shownYears = years.filter(item => shown.some(committee => getCommitteeYear(committee) === item));
+  const range = shownYears.length > 1 ? `من ${shownYears.at(-1)} إلى ${shownYears[0]}` : shownYears.join('');
+  const reportTitle = ['تقرير حملات التعقيم', cityName, range].filter(Boolean).join(' ');
   const makeRow = (label, items, filter) => ({
     label,
     count: items.length,
     dogs: sumCommitteeCounts(items).total,
-    onOpen: () => onOpen(filter)
+    onOpen: () => onOpen({ city, ...filter })
   });
 
   const timeRows = year === 'all'
-    ? years.map(item => makeRow(item, committees.filter(committee => getCommitteeYear(committee) === item), { year: item }))
+    ? years.map(item => makeRow(item, inCity.filter(committee => getCommitteeYear(committee) === item), { year: item }))
     : PERIOD_MONTHS.map(month => {
       const period = `${month} ${year}`;
       return makeRow(month, shown.filter(committee => committee.monthYear === period), { year, period });
@@ -69,13 +72,14 @@ export default function StatsPage({ committees, years, year, onYear, onOpen, onR
       <header className="safe-top">
         <h1 className="flex min-h-14 items-center text-lg font-bold">الإحصائيات</h1>
         <div className="flex"><YearTabs years={years} selected={year} onSelect={onYear} /></div>
+        <div className="pt-3"><CityChips cities={cities} selected={city} onSelect={onCity} /></div>
       </header>
 
       {shown.length === 0 ? <p className="py-16 text-center text-muted">لا توجد لجان مسجلة في هذه الفترة.</p> : (
         <div className="space-y-7 py-5">
           <section className="panel">
             <div className="border-b border-line p-4">
-              <h2 className="text-[15px] font-medium text-muted">{year === 'all' ? 'كل السنين' : `سنة ${year}`}</h2>
+              <h2 className="text-[15px] font-medium text-muted">{[cityName, year === 'all' ? 'كل السنين' : `سنة ${year}`].filter(Boolean).join('، ')}</h2>
               <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
                 <span className="font-display text-4xl font-bold leading-tight">{formatNumber(total)}</span>
                 <span className="text-lg">كلب معقم ومحصن</span>
@@ -88,11 +92,11 @@ export default function StatsPage({ committees, years, year, onYear, onOpen, onR
               <Figure label="متوسط الكلاب في اللجنة" value={formatNumber(Math.round(total / shown.length * 10) / 10)} />
             </dl>
           </section>
-          <button type="button" onClick={() => onReport({ committees: shown, title: `تقرير حملات التعقيم ${range}`.trim() })} className="btn btn-primary w-full">
+          <button type="button" onClick={() => onReport({ committees: shown, title: reportTitle })} className="btn btn-primary w-full">
             <FileText className="h-5 w-5" />تقرير PDF بالأماكن والأعداد
           </button>
           <BarList title={year === 'all' ? 'حسب السنة' : `شهور ${year}`} rows={timeRows} />
-          <BarList title="حسب المدينة" rows={cityRows} />
+          {city === 'all' && <BarList title="حسب المدينة" rows={cityRows} />}
         </div>
       )}
     </div>

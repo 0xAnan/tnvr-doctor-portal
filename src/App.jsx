@@ -510,6 +510,9 @@ export default function App() {
             years={years}
             year={selectedYear}
             onYear={selectYear}
+            cities={cities}
+            city={selectedCity}
+            onCity={setSelectedCity}
             onReport={setShareSummary}
             onOpen={filters => {
               applyFilters(filters);

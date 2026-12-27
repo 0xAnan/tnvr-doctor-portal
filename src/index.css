@@ -138,7 +138,6 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .committee-report h2 { font-size: 16px; font-weight: 800; margin: 0 0 12px; color: #1f635c; }
 .committee-report p, .committee-report figure, .committee-report dl { margin: 0; }
 .report-heading { border-bottom: 3px solid #1f635c; padding-bottom: 18px; margin-bottom: 20px; }
-.report-eyebrow { color: #1f635c; font-weight: 700; font-size: 12px; }
 .report-heading > p:last-child { color: #4b646b; }
 .report-counts { display: flex; gap: 12px; margin-bottom: 24px; }
 .report-counts > div { flex: 1; text-align: center; padding: 14px 8px; border: 1px solid #cfdee1; background: #f0f6f7; border-radius: 10px; }
@@ -153,24 +152,27 @@ input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; marg
 .report-doctors li > span:first-child { flex-shrink: 0; }
 .report-doctors li > span:last-child { flex: 1; min-width: 0; }
 .committee-report .report-notes { white-space: pre-wrap; unicode-bidi: plaintext; text-align: start; padding: 14px; background: #f0f6f7; border: 1px solid #cfdee1; border-radius: 8px; }
-.summary-table { border: 1px solid #cfdee1; }
-.summary-row { display: grid; grid-template-columns: 105px 110px 1fr 95px; }
-.summary-row + .summary-row { border-top: 1px solid #cfdee1; }
-.summary-row > * { min-width: 0; margin: 0; padding: 10px; text-align: center; }
-.summary-row > * + * { border-inline-start: 1px solid #cfdee1; }
-.summary-row b { display: block; font-size: 20px; font-weight: 800; line-height: 1.5; color: #1f635c; }
-.report-counts small, .summary-row small { display: block; font-size: 11px; color: #4b646b; }
-.summary-row ul { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 4px 16px; list-style: none; text-align: start; }
-.summary-row li { display: flex; gap: 6px; line-height: 1.7; }
-.summary-row li > span { min-width: 0; }
-.summary-row li > bdi { flex-shrink: 0; color: #4b646b; }
-.summary-head { background: #1f635c; color: #fff; font-weight: 700; }
-.summary-total { background: #f0f6f7; font-weight: 700; }
+.report-counts small { display: block; font-size: 11px; color: #4b646b; }
+.committee-report .summary-year { display: flex; align-items: baseline; gap: 14px; font-size: 20px; }
+.summary-year span { font-size: 13px; font-weight: 400; color: #4b646b; }
+.summary-city { margin-bottom: 26px; }
+.summary-city-heading { display: flex; align-items: center; gap: 28px; padding: 10px 16px; background: #f0f6f7; border: 1px solid #cfdee1; }
+.summary-city-heading h3 { flex: 1; min-width: 0; margin: 0; font-family: inherit; font-size: 20px; font-weight: 800; }
+.summary-city-heading p { flex-shrink: 0; text-align: center; line-height: 1.6; }
+.summary-city-heading p > span, .summary-city-heading small { display: block; font-size: 12px; color: #4b646b; }
+.summary-city-heading b { font-size: 24px; font-weight: 800; color: #1f635c; }
+.summary-row { display: grid; grid-template-columns: 48px 1fr 80px 80px; align-items: center; border: 1px solid #cfdee1; border-top: 0; font-size: 16px; line-height: 1.6; }
+.summary-row > * { min-width: 0; padding: 7px 8px; text-align: center; }
+.summary-row > :nth-child(2) { padding-inline: 12px; text-align: start; font-weight: 700; }
+.summary-row > :first-child { color: #4b646b; }
+.summary-row > b { font-weight: 800; color: #1f635c; }
+.summary-row:nth-child(even) { background: #f6f9fa; }
+.committee-report .summary-head { background: #1f635c; font-size: 14px; font-weight: 700; }
+.summary-head > :first-child, .summary-head > * { color: #fff; }
 .report-photos { display: flex; flex-direction: column; gap: 20px; }
 .report-photo { border: 1px solid #cfdee1; border-radius: 10px; overflow: hidden; }
 .report-photo-frame { height: 300px; background: #f0f6f7; display: flex; align-items: center; justify-content: center; padding: 10px; }
 .report-photo img { display: block; width: auto; height: auto; max-width: 100%; max-height: 280px; }
-.report-footer { padding-top: 14px; border-top: 1px solid #cfdee1; text-align: center; color: #4b646b; font-size: 11px; }
 @media screen and (max-width: 600px) {
   .committee-report:not(.committee-report-export) { padding: 20px; font-size: 12px; }
   .committee-report:not(.committee-report-export) h1 { font-size: 20px; }

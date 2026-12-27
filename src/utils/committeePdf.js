@@ -120,6 +120,22 @@ export function getReportPageBreaks(report, pageHeight = PAGE_HEIGHT) {
   return pages;
 }
 
+// A table that runs onto a new page repeats its column names there.
+export function repeatTableHeads(report, pageHeight = PAGE_HEIGHT) {
+  for (let index = 1; ; index += 1) {
+    const page = getReportPageBreaks(report, pageHeight)[index];
+    if (!page) return;
+    const top = report.getBoundingClientRect().top + page.start;
+    const first = [...report.querySelectorAll('.summary-row[data-report-block]')]
+      .find(row => row.getBoundingClientRect().top >= top - 1);
+    const startsPage = first && first.getBoundingClientRect().top <= top + 1;
+    if (!startsPage || first.previousElementSibling.matches('.summary-head')) continue;
+    const head = first.parentElement.querySelector('.summary-head').cloneNode(true);
+    head.children[1].textContent = head.dataset.continued;
+    first.before(head);
+  }
+}
+
 export function getReportFilename(committee) {
   const title = String(committee.title || 'اللجنة').replace(/[<>:"/\\|?*\u0000-\u001f]/g, '-').trim().slice(0, 100);
   const date = String(committee.date || '').replace(/[^\d-]/g, '');
@@ -214,6 +230,7 @@ async function createReportPdfFile(report, details, { onProgress = () => {} } = 
       });
       node.replaceWith(fragment);
     });
+    repeatTableHeads(clone);
     const pages = getReportPageBreaks(clone);
     const originals = [...report.querySelectorAll('.report-photo img')];
     const pageCount = pages.length + originals.length;

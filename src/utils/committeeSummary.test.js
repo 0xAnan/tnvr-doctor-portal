@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { splitPlacesIntoRows, summarizeCommittees } from './committeeSummary.js';
+import { summarizeCommittees } from './committeeSummary.js';
 
 const committee = (city, location, date, malesCount, femalesCount) => ({
   city, location, date, malesCount, femalesCount, title: `${city} - ${location}`
@@ -41,12 +41,4 @@ test('Records without a year or place are still counted, last', () => {
   assert.deepEqual(years.map(item => item.year), ['2025', '']);
   assert.equal(years[1].cities[0].places[0].place, 'مكان غير مسجل');
   assert.equal(years[1].total, 3);
-});
-
-test('Splitting long place lists into rows drops nothing', () => {
-  const places = Array.from({ length: 40 }, (_, index) => ({ place: index % 3 ? `مكان ${index}` : 'ط'.repeat(400) }));
-  const rows = splitPlacesIntoRows(places);
-  assert.deepEqual(rows.flat(), places);
-  assert.ok(rows.every(row => row.length > 0 && row.length <= 30));
-  assert.ok(rows.every(row => row.length === 1 || row.reduce((sum, item) => sum + item.place.length, 0) <= 900));
 });

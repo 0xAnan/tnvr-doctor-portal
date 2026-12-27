@@ -13,7 +13,6 @@ export default function CommitteeReport({ committee, reportRef }) {
     <article ref={reportRef} className="committee-report" dir="rtl" lang="ar" aria-label="تقرير اللجنة الميدانية">
       <div className="report-details-document">
         <header className="report-heading" data-report-block>
-          <p className="report-eyebrow">منظومة متابعة اللجان الميدانية</p>
           <h1 data-report-flow>{committee.title || 'تقرير اللجنة الميدانية'}</h1>
           <p>تقرير أعمال التعقيم والتحصين البيطري</p>
         </header>
@@ -52,7 +51,6 @@ export default function CommitteeReport({ committee, reportRef }) {
             ))}
           </p>
         </section>
-        <footer className="report-footer" data-report-block>منظومة متابعة اللجان الميدانية وتعقيم الكلاب الضالة</footer>
       </div>
 
       <section className="report-section report-photos-section">

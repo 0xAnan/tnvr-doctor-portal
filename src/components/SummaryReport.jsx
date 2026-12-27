@@ -1,23 +1,32 @@
 import React from 'react';
 import '@fontsource-variable/cairo/index.css';
-import { splitPlacesIntoRows, summarizeCommittees } from '../utils/committeeSummary';
+import { summarizeCommittees } from '../utils/committeeSummary';
 import { formatDate, todayIso } from '../utils/format';
 
 const ByType = ({ types, measure }) => types.map(item => (
   <small key={item.type}><bdi>{item.type}</bdi>: {item[measure]}</small>
 ));
 
-function CityRows({ city, year }) {
-  return splitPlacesIntoRows(city.places).map((places, index) => (
-    <div className="summary-row" data-report-block key={index}>
-      <div><strong>{city.city}</strong><small>{year}{index > 0 && ' (تابع)'}</small></div>
-      <div>{index === 0 && <><b>{city.total}</b><ByType types={city.types} measure="total" /></>}</div>
-      <ul>
-        {places.map(({ place, total }) => <li key={place}><span>{place}</span><bdi>({total})</bdi></li>)}
-      </ul>
-      <div>{index === 0 && <><b>{city.campaigns}</b><ByType types={city.types} measure="campaigns" /></>}</div>
+/** One place per line. Pages may break after any line, so tables never jump to a new page. */
+function CityTable({ city, year }) {
+  const name = [city.city, year].filter(Boolean).join(' ');
+  return (
+    <div className="summary-city">
+      <div className="summary-city-heading">
+        <h3>{name}</h3>
+        <p><span>عدد الكلاب</span><b>{city.total}</b><ByType types={city.types} measure="total" /></p>
+        <p><span>عدد الحملات</span><b>{city.campaigns}</b><ByType types={city.types} measure="campaigns" /></p>
+      </div>
+      <div className="summary-row summary-head" data-continued={`الأماكن: ${name} (تابع)`}>
+        <span>م</span><span>الأماكن</span><span>الحملات</span><span>الكلاب</span>
+      </div>
+      {city.places.map((item, index) => (
+        <div className="summary-row" data-report-block key={item.place}>
+          <span>{index + 1}</span><span data-report-flow>{item.place}</span><span>{item.campaigns}</span><b>{item.total}</b>
+        </div>
+      ))}
     </div>
-  ));
+  );
 }
 
 /** The yearly register: dogs, places and number of campaigns for each city. */
@@ -28,7 +37,6 @@ export default function SummaryReport({ committees, title }) {
     <article className="committee-report" dir="rtl" lang="ar">
       <div className="report-details-document">
         <header className="report-heading" data-report-block>
-          <p className="report-eyebrow">منظومة متابعة اللجان الميدانية</p>
           <h1>{title}</h1>
           <p>صدر في {formatDate(todayIso())}</p>
         </header>
@@ -42,21 +50,15 @@ export default function SummaryReport({ committees, title }) {
 
         {years.map(item => (
           <section className="report-section" key={item.year}>
-            <h2>{item.year ? `سنة ${item.year}` : 'بدون سنة مسجلة'}</h2>
-            <div className="summary-table">
-              <div className="summary-row summary-head">
-                <div>المدينة</div><div>عدد الكلاب</div><div>الأماكن (عدد الكلاب)</div><div>عدد الحملات</div>
-              </div>
-              {item.cities.map(city => <CityRows city={city} year={item.year} key={city.city} />)}
-              {item.cities.length > 1 && (
-                <div className="summary-row summary-total" data-report-block>
-                  <div>الإجمالي</div><div><b>{item.total}</b><ByType types={item.types} measure="total" /></div><div /><div><b>{item.campaigns}</b><ByType types={item.types} measure="campaigns" /></div>
-                </div>
-              )}
-            </div>
+            {(years.length > 1 || item.cities.length > 1) && (
+              <h2 className="summary-year">
+                {item.year ? `سنة ${item.year}` : 'بدون سنة مسجلة'}
+                <span>إجمالي الكلاب {item.total}، عدد الحملات {item.campaigns}</span>
+              </h2>
+            )}
+            {item.cities.map(city => <CityTable city={city} year={item.year} key={city.city} />)}
           </section>
         ))}
-        <footer className="report-footer" data-report-block>منظومة متابعة اللجان الميدانية وتعقيم الكلاب الضالة</footer>
       </div>
     </article>
   );
