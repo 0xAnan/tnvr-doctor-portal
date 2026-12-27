@@ -16,7 +16,7 @@ function CommitteeRow({ committee, city, onOpen }) {
       <button type="button" onClick={() => onOpen(committee)} className="block w-full px-4 py-3.5 text-start active:bg-sunken lg:hover:bg-sunken">
         <span className="line-clamp-2 break-words text-[17px] font-bold leading-snug">{getCommitteePlace(committee)}</span>
         <span className="mt-1 flex items-end justify-between gap-4 text-[15px] leading-relaxed">
-          <span className="min-w-0 text-muted">{city && `${city}، `}{formatDate(committee.date)}</span>
+          <span className="min-w-0 text-muted">{committee.type && <><bdi>{committee.type}</bdi>، </>}{city && `${city}، `}{formatDate(committee.date)}</span>
           <span className="shrink-0 font-bold text-primary">{formatNumber(total)} كلب</span>
         </span>
       </button>

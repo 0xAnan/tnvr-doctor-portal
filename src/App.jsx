@@ -173,6 +173,7 @@ export default function App() {
   const [failedImagesId, setFailedImagesId] = useState(null);
   const [photoIndex, setPhotoIndex] = useState(null);
   const [shareCommittee, setShareCommittee] = useState(null);
+  const [shareSummary, setShareSummary] = useState(null); // { committees, title }
 
   if (!authState.ready) {
     return (
@@ -400,6 +401,11 @@ export default function App() {
     return createCommitteePdfFile(hydrated, { onProgress });
   };
 
+  const prepareSummaryPdf = async (summary, onProgress) => {
+    const { createSummaryPdfFile } = await import('./utils/committeePdf');
+    return createSummaryPdfFile(summary, { onProgress });
+  };
+
   const downloadReport = async (committee, onProgress) => {
     downloadPdfFile(await prepareCommitteePdf(committee, onProgress));
   };
@@ -504,6 +510,7 @@ export default function App() {
             years={years}
             year={selectedYear}
             onYear={selectYear}
+            onReport={setShareSummary}
             onOpen={filters => {
               applyFilters(filters);
               selectTab('committees');
@@ -552,7 +559,22 @@ export default function App() {
         />
       )}
       {shareCommittee && (
-        <ShareSheet committee={shareCommittee} onPreparePdf={prepareCommitteePdf} onClose={() => setShareCommittee(null)} />
+        <ShareSheet
+          subject={shareCommittee}
+          title={`تقرير اللجنة: ${shareCommittee.title}`}
+          description={getCommitteePlace(shareCommittee)}
+          onPreparePdf={prepareCommitteePdf}
+          onClose={() => setShareCommittee(null)}
+        />
+      )}
+      {shareSummary && (
+        <ShareSheet
+          subject={shareSummary}
+          title={shareSummary.title}
+          description={shareSummary.title}
+          onPreparePdf={prepareSummaryPdf}
+          onClose={() => setShareSummary(null)}
+        />
       )}
     </div>
   );

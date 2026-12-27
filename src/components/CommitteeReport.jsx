@@ -27,6 +27,7 @@ export default function CommitteeReport({ committee, reportRef }) {
         <section className="report-section">
           <h2 data-report-block>بيانات اللجنة</h2>
           <dl className="report-details">
+            {committee.type && <div data-report-block><dt>النوع</dt><dd><bdi>{committee.type}</bdi></dd></div>}
             <div data-report-block><dt>الموقع</dt><dd data-report-flow>{committee.location || 'غير مسجل'}</dd></div>
             <div data-report-block><dt>تاريخ اللجنة</dt><dd><bdi data-report-flow>{committee.date || 'غير مسجل'}</bdi></dd></div>
           </dl>

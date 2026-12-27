@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
-import { Calendar, Camera, Download, ImageIcon, Loader2, MapPin, MessageCircle, Pencil, Printer, RefreshCw, Stethoscope, Tag, Trash2 } from 'lucide-react';
+import { Calendar, Camera, ClipboardList, Download, ImageIcon, Loader2, MapPin, MessageCircle, Pencil, Printer, RefreshCw, Stethoscope, Tag, Trash2 } from 'lucide-react';
 import { getCommitteePlace, inferCommitteeCity } from '../utils/committeeCatalog';
 import { getCommitteeCounts, getCommitteeDoctors, getCommitteePhotos } from '../utils/committeeStats';
 import { formatDate, formatNumber, formatPhotoCount } from '../utils/format';
@@ -84,6 +84,7 @@ export default function CommitteeDetail({ committee, imagesFailed, onClose, onEd
 
         <div className="space-y-6 p-4">
           <dl className="panel divide-y divide-line">
+            <Fact icon={ClipboardList} label="النوع">{committee.type || 'غير محدد'}</Fact>
             <Fact icon={MapPin} label="المدينة">{inferCommitteeCity(committee)}</Fact>
             {committee.monthYear && <Fact icon={Tag} label="فترة الحملة">{committee.monthYear}</Fact>}
             <Fact icon={Calendar} label="تاريخ اللجنة">{formatDate(committee.date)}</Fact>

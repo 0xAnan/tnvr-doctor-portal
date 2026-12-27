@@ -1,3 +1,6 @@
+// Committees recorded before types existed have none until they are edited.
+export const COMMITTEE_TYPES = ['TNR', 'جهاز'];
+
 export function getCommitteeCounts(committee) {
   const males = Number(committee.malesCount) || 0;
   const females = Number(committee.femalesCount) || 0;

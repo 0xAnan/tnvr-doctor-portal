@@ -1,4 +1,5 @@
 import React from 'react';
+import { FileText } from 'lucide-react';
 import { PERIOD_MONTHS, getCommitteeCities, getCommitteeYear, inferCommitteeCity, normalizeArabic } from '../utils/committeeCatalog';
 import { sumCommitteeCounts } from '../utils/committeeStats';
 import { formatCommitteeCount, formatNumber } from '../utils/format';
@@ -41,9 +42,11 @@ const Figure = ({ label, value, dot }) => (
   </div>
 );
 
-export default function StatsPage({ committees, years, year, onYear, onOpen }) {
+export default function StatsPage({ committees, years, year, onYear, onOpen, onReport }) {
   const shown = year === 'all' ? committees : committees.filter(committee => getCommitteeYear(committee) === year);
   const { males, females, total } = sumCommitteeCounts(shown);
+  const range = year !== 'all' ? `سنة ${year}`
+    : years.length > 1 ? `من ${years.at(-1)} إلى ${years[0]}` : years.length === 1 ? `سنة ${years[0]}` : '';
   const makeRow = (label, items, filter) => ({
     label,
     count: items.length,
@@ -85,6 +88,9 @@ export default function StatsPage({ committees, years, year, onYear, onOpen }) {
               <Figure label="متوسط الكلاب في اللجنة" value={formatNumber(Math.round(total / shown.length * 10) / 10)} />
             </dl>
           </section>
+          <button type="button" onClick={() => onReport({ committees: shown, title: `تقرير حملات التعقيم ${range}`.trim() })} className="btn btn-primary w-full">
+            <FileText className="h-5 w-5" />تقرير PDF بالأماكن والأعداد
+          </button>
           <BarList title={year === 'all' ? 'حسب السنة' : `شهور ${year}`} rows={timeRows} />
           <BarList title="حسب المدينة" rows={cityRows} />
         </div>

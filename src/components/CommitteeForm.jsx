@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { AlertCircle, Camera, Check, ImagePlus, Loader2, Minus, Plus, X } from 'lucide-react';
 import { monthYearOptions } from '../data/mockData';
 import { buildCommitteeTitle, inferCommitteeCity, normalizeArabic } from '../utils/committeeCatalog';
-import { getCommitteeDoctors } from '../utils/committeeStats';
+import { COMMITTEE_TYPES, getCommitteeDoctors } from '../utils/committeeStats';
 import { formatNumber, todayIso } from '../utils/format';
 import { compressImageVersions } from '../utils/imageCompressor';
 import { useFeedback } from './Feedback';
@@ -19,7 +19,7 @@ function initialValues(committee) {
   if (!committee) {
     const date = todayIso();
     return {
-      city: '', location: '', date, monthYear: campaignMonth(date),
+      type: '', city: '', location: '', date, monthYear: campaignMonth(date),
       malesCount: 0, femalesCount: 0, doctors: [''], notes: '', images: [], _preserveExistingImages: false
     };
   }
@@ -136,6 +136,8 @@ export default function CommitteeForm({ committee, existingDoctors, existingCiti
     if (saving || uploading) return;
 
     const missing = {
+      // Older committees have no type; do not block other edits to them.
+      type: values.type || committee ? '' : 'اختر نوع اللجنة',
       city: values.city.trim() ? '' : 'اختر المدينة أو اكتبها',
       location: values.location.trim() ? '' : 'اكتب موقع اللجنة',
       date: values.date ? '' : 'اختر تاريخ اللجنة'
@@ -143,7 +145,8 @@ export default function CommitteeForm({ committee, existingDoctors, existingCiti
     setErrors(missing);
     const firstMissing = Object.keys(missing).find(name => missing[name]);
     if (firstMissing) {
-      formRef.current.elements[firstMissing]?.focus();
+      const field = formRef.current.elements[firstMissing];
+      (field instanceof RadioNodeList ? field[0] : field)?.focus();
       return;
     }
 
@@ -211,6 +214,18 @@ export default function CommitteeForm({ committee, existingDoctors, existingCiti
 
       <form id="committee-form" ref={formRef} onSubmit={submit} noValidate className="flex-1 space-y-7 overflow-y-auto overscroll-contain p-4 pb-8">
         <div className="space-y-4">
+          <fieldset aria-describedby={errors.type ? 'error-type' : undefined}>
+            <legend className="label">النوع</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {COMMITTEE_TYPES.map(type => (
+                <label key={type} className={`btn cursor-pointer border focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary ${values.type === type ? 'btn-primary border-primary' : 'border-line bg-surface'}`}>
+                  <input type="radio" name="type" value={type} checked={values.type === type} onChange={() => update({ type })} className="sr-only" />
+                  {type}
+                </label>
+              ))}
+            </div>
+            {errors.type && <p id="error-type" className="mt-1.5 text-[15px] font-medium text-danger">{errors.type}</p>}
+          </fieldset>
           <div>
             {textField('city', 'المدينة', 'اختر من الأسفل أو اكتب مدينة جديدة')}
             {existingCities.length > 0 && (

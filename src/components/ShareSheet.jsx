@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageCircle, Download, Loader2, RefreshCw } from 'lucide-react';
 import { canSharePdf, sharePdf, downloadPdfFile } from '../utils/pdfShare';
-import { getCommitteePlace } from '../utils/committeeCatalog';
 import Overlay, { SheetHeader } from './Overlay';
 
-export default function ShareSheet({ committee, onPreparePdf, onClose }) {
+export default function ShareSheet({ subject, title, description, onPreparePdf, onClose }) {
   const [file, setFile] = useState(null);
   const [progress, setProgress] = useState('جاري إعداد التقرير');
   const [error, setError] = useState('');
@@ -23,10 +22,10 @@ export default function ShareSheet({ committee, onPreparePdf, onClose }) {
     setProgress('جاري إعداد التقرير');
     progressListener.current = message => { if (active) setProgress(message); };
     // Reuse the same preparation during StrictMode's effect replay.
-    if (!preparation.current || preparation.current.committee !== committee || preparation.current.attempt !== attempt) {
+    if (!preparation.current || preparation.current.subject !== subject || preparation.current.attempt !== attempt) {
       preparation.current = {
-        committee, attempt,
-        promise: Promise.resolve().then(() => preparePdf.current(committee, message => progressListener.current?.(message)))
+        subject, attempt,
+        promise: Promise.resolve().then(() => preparePdf.current(subject, message => progressListener.current?.(message)))
       };
     }
     preparation.current.promise.then(
@@ -34,7 +33,7 @@ export default function ShareSheet({ committee, onPreparePdf, onClose }) {
       failure => { if (active) setError(failure.message || 'تعذر إعداد PDF. حاول مرة أخرى.'); }
     );
     return () => { active = false; progressListener.current = null; };
-  }, [committee, attempt]);
+  }, [subject, attempt]);
 
   const supported = file && canSharePdf(file);
   const handleShare = async () => {
@@ -43,7 +42,7 @@ export default function ShareSheet({ committee, onPreparePdf, onClose }) {
     setSharing(true);
     setError('');
     try {
-      await sharePdf(file, `تقرير اللجنة: ${committee.title}`);
+      await sharePdf(file, title);
       onClose();
     } catch (failure) {
       if (failure.name !== 'AbortError') {
@@ -59,7 +58,7 @@ export default function ShareSheet({ committee, onPreparePdf, onClose }) {
     <Overlay variant="sheet" label="إرسال التقرير عبر واتساب" onClose={() => { if (!sharing) onClose(); }}>
       <SheetHeader title="إرسال التقرير عبر واتساب" onClose={onClose} disabled={sharing} />
       <div className="safe-bottom space-y-4 px-5">
-        <p className="break-words text-muted">{getCommitteePlace(committee)}</p>
+        <p className="break-words text-muted">{description}</p>
         {!file && !error && (
           <p role="status" className="flex min-h-12 items-center gap-3 font-medium">
             <Loader2 className="h-5 w-5 shrink-0 animate-spin text-primary" />{progress}

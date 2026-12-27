@@ -99,7 +99,9 @@ export function getReportPageBreaks(report, pageHeight = PAGE_HEIGHT) {
   const candidates = new Set([height]);
   report.querySelectorAll('[data-report-block]').forEach(block => {
     const bounds = block.getBoundingClientRect();
-    if (block.tagName !== 'H2') candidates.add(Math.min(height, Math.ceil(bounds.bottom - top + 8)));
+    // Table rows touch each other, so breaking below one leaves no gap.
+    const gap = block.matches('.summary-row') ? 0 : 8;
+    if (block.tagName !== 'H2') candidates.add(Math.min(height, Math.ceil(bounds.bottom - top + gap)));
     if (bounds.height <= pageHeight) return;
     const photoFrame = block.querySelector('.report-photo-frame');
     if (photoFrame) candidates.add(Math.ceil(photoFrame.getBoundingClientRect().bottom - top));
@@ -130,8 +132,26 @@ export async function downloadCommitteeReport(committee, options = {}) {
 }
 
 export async function createCommitteePdfFile(committee, options = {}) {
-  const [{ default: React }, { createRoot }, { flushSync }, { default: CommitteeReport }] = await Promise.all([
-    import('react'), import('react-dom/client'), import('react-dom'), import('../components/CommitteeReport')
+  const { default: CommitteeReport } = await import('../components/CommitteeReport');
+  return renderReportPdfFile(CommitteeReport, { committee }, describeCommitteePdf(committee), options);
+}
+
+/** One table of dogs, places and campaign counts for many committees. */
+export async function createSummaryPdfFile({ committees, title }, options = {}) {
+  const { default: SummaryReport } = await import('../components/SummaryReport');
+  return renderReportPdfFile(SummaryReport, { committees, title }, {
+    filename: `${title.replace(/\s+/g, '-')}.pdf`, title
+  }, options);
+}
+
+const describeCommitteePdf = committee => ({
+  filename: getReportFilename(committee),
+  title: `تقرير اللجنة: ${committee.title || ''}`
+});
+
+async function renderReportPdfFile(Report, props, details, options) {
+  const [{ default: React }, { createRoot }, { flushSync }] = await Promise.all([
+    import('react'), import('react-dom/client'), import('react-dom')
   ]);
   const host = document.createElement('div');
   host.className = 'committee-report-download-host';
@@ -140,8 +160,8 @@ export async function createCommitteePdfFile(committee, options = {}) {
   document.body.appendChild(host);
   const root = createRoot(host);
   try {
-    flushSync(() => root.render(React.createElement(CommitteeReport, { committee })));
-    return await createReportPdfFile(host.querySelector('.committee-report'), committee, options);
+    flushSync(() => root.render(React.createElement(Report, props)));
+    return await createReportPdfFile(host.querySelector('.committee-report'), details, options);
   } finally {
     root.unmount();
     host.remove();
@@ -149,11 +169,11 @@ export async function createCommitteePdfFile(committee, options = {}) {
 }
 
 export async function downloadCommitteePdf(report, committee, { onProgress = () => {} } = {}) {
-  const file = await createReportPdfFile(report, committee, { onProgress });
+  const file = await createReportPdfFile(report, describeCommitteePdf(committee), { onProgress });
   downloadPdfFile(file);
 }
 
-async function createReportPdfFile(report, committee, { onProgress = () => {} } = {}) {
+async function createReportPdfFile(report, details, { onProgress = () => {} } = {}) {
   onProgress('جاري تجهيز الصور والخط...');
   await prepareReportAssets(report);
   const [{ toCanvas }, { jsPDF }, fontEmbedCSS] = await Promise.all([
@@ -177,9 +197,9 @@ async function createReportPdfFile(report, committee, { onProgress = () => {} } 
     // Long-note pagination creates new text nodes. Restore direction isolation
     // there so dates and units retain the same order as the report preview.
     const notes = clone.querySelector('.report-notes');
-    const walker = document.createTreeWalker(notes, NodeFilter.SHOW_TEXT);
+    const walker = notes && document.createTreeWalker(notes, NodeFilter.SHOW_TEXT);
     const noteNodes = [];
-    while (walker.nextNode()) {
+    while (walker?.nextNode()) {
       if (!walker.currentNode.parentElement.closest('bdi')) noteNodes.push(walker.currentNode);
     }
     noteNodes.forEach(node => {
@@ -198,7 +218,7 @@ async function createReportPdfFile(report, committee, { onProgress = () => {} } 
     const originals = [...report.querySelectorAll('.report-photo img')];
     const pageCount = pages.length + originals.length;
     const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-    pdf.setProperties({ title: `تقرير اللجنة: ${committee.title || ''}`, subject: 'تقرير أعمال التعقيم والتحصين البيطري' });
+    pdf.setProperties({ title: details.title, subject: 'تقرير أعمال التعقيم والتحصين البيطري' });
 
     for (let index = 0; index < pages.length; index += 1) {
       const page = pages[index];
@@ -251,7 +271,7 @@ async function createReportPdfFile(report, committee, { onProgress = () => {} } 
       canvas.height = 0;
     }
     onProgress('PDF جاهز');
-    return new File([pdf.output('blob')], getReportFilename(committee), { type: 'application/pdf' });
+    return new File([pdf.output('blob')], details.filename, { type: 'application/pdf' });
   } finally {
     viewport.remove();
   }
